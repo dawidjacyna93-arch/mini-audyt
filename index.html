@@ -141,6 +141,14 @@ td small{display:block;color:var(--soft);font-size:13px}
 .dg p{margin:6px 0 0;font-size:15px}
 .st-chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:9px;margin-left:6px;vertical-align:middle}
 .bad .st-chip{background:var(--coral);color:#fff}.mid .st-chip{background:#f5b301;color:#2a1d00}.good .st-chip{background:#2f8f78;color:#fff}.na .st-chip{background:var(--line);color:var(--soft)}
+.thr{margin-top:18px;padding:14px 16px;border:2px solid var(--line);border-radius:14px}
+.thr h3{margin:0;font:700 18px "Inter Tight",sans-serif}
+.thg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 24px}
+.thr fieldset{border:0;padding:0;margin:10px 0 0}
+.thr legend{font-weight:700;padding:0}
+.thr legend small{color:var(--soft);font-weight:500}
+.thr .f{grid-template-columns:minmax(0,1fr) 90px}
+.thr .f small{display:block;color:var(--soft);font-size:13px;font-weight:400}
 /* rekomendacje */
 .rec{border-radius:16px;padding:16px 18px;margin-top:14px;border:2px solid var(--line)}
 .rec.main{border-color:var(--coral);background:light-dark(#fff1ee,#2a1713)}
@@ -262,8 +270,26 @@ details.rec summary{cursor:pointer;font:700 18px "Inter Tight",sans-serif;min-he
  <div class="wrap">
   <section class="sec">
    <h2>Diagnoza call center</h2>
-   <p>Progi są orientacyjne. Wskaźnik bez danych pomijamy.</p>
+   <p>Ocena według progów poniżej, które możesz zmienić. Wskaźnik bez danych pomijamy.</p>
    <div class="diag" id="diag"></div>
+   <form class="thr" id="thr" autocomplete="off">
+    <h3>Progi diagnozy</h3>
+    <div class="thg">
+     <fieldset><legend>Czas do pierwszego kontaktu <small>minuty</small></legend>
+      <div class="f"><label for="th_sp_g">Dobrze, jeśli do</label><input id="th_sp_g" inputmode="decimal" value="5"></div>
+      <div class="f"><label for="th_sp_m">Do poprawy, jeśli do <small>powyżej: krytyczne</small></label><input id="th_sp_m" inputmode="decimal" value="30"></div>
+     </fieldset>
+     <fieldset><legend>Próby dodzwonienia <small>na lead</small></legend>
+      <div class="f"><label for="th_tr_g">Dobrze, jeśli co najmniej</label><input id="th_tr_g" inputmode="decimal" value="5"></div>
+      <div class="f"><label for="th_tr_m">Do poprawy, jeśli co najmniej <small>poniżej: krytyczne</small></label><input id="th_tr_m" inputmode="decimal" value="3"></div>
+     </fieldset>
+     <fieldset><legend>Nieodebrane połączenia <small>%</small></legend>
+      <div class="f"><label for="th_ms_g">Dobrze, jeśli do</label><input id="th_ms_g" inputmode="decimal" value="5"></div>
+      <div class="f"><label for="th_ms_m">Do poprawy, jeśli do <small>powyżej: krytyczne</small></label><input id="th_ms_m" inputmode="decimal" value="15"></div>
+     </fieldset>
+    </div>
+    <div class="actions"><button class="btn ghost" id="th-reset" type="button">Przywróć domyślne progi</button></div>
+   </form>
   </section>
 
   <section class="sec">
@@ -326,7 +352,8 @@ details.rec summary{cursor:pointer;font:700 18px "Inter Tight",sans-serif;min-he
 const $ = id => document.getElementById(id);
 const KEY = 'mini-audyt-v1';
 const FIELDS = ['budget','leads','conn','booked','visits','sales','value','margin','t_contact','t_book','t_show','t_close','t_sale','d1','d2',
-  'cc_pay','cc_tools','cc_fte','speed','tries','inc','missed','client','author','cmail'];
+  'cc_pay','cc_tools','cc_fte','speed','tries','inc','missed','client','author','cmail',
+  'th_sp_g','th_sp_m','th_tr_g','th_tr_m','th_ms_g','th_ms_m'];
 const S = {period:'month', mode:'book', tab:'quick'};
 const RKEY = 'mini-audyt-raport';
 let R = {html:'', edited:false};
@@ -496,6 +523,7 @@ const REC = {
     'Codzienny coaching i premie powiązane ze sprzedażą, a nie z liczbą połączeń.']}
 };
 const ST_LABEL = {good:'dobrze', mid:'do poprawy', bad:'krytyczne', na:'brak danych'};
+const TH_DEF = {th_sp_g:5, th_sp_m:30, th_tr_g:5, th_tr_m:3, th_ms_g:5, th_ms_m:15};
 
 function details(c){
   const {v, unit, neck, perMonth} = c;
@@ -528,22 +556,27 @@ function details(c){
 
   // diagnoza
   const lvl = (x, good, mid, higherBetter) => x == null ? 'na' : higherBetter ? (x >= good ? 'good' : x >= mid ? 'mid' : 'bad') : (x <= good ? 'good' : x <= mid ? 'mid' : 'bad');
+  // progi z pól „Progi diagnozy” (puste = domyślne); próg „do poprawy” nie może być lepszy niż „dobrze”
+  const th = (id) => opt(id) ?? TH_DEF[id];
+  const spG = th('th_sp_g'), spM = Math.max(th('th_sp_m'), spG);
+  const trG = th('th_tr_g'), trM = Math.min(th('th_tr_m'), trG);
+  const msG = th('th_ms_g') / 100, msM = Math.max(th('th_ms_m') / 100, msG);
   const missRate = inc && missed != null && missed <= inc ? missed / inc : null;
   const perConn = v.conn ? v.sales / v.conn : 0;           // ile sprzedaży daje jedna rozmowa
   const flags = [];
   const D = [
-    {k:'speed', t:'Czas do pierwszego kontaktu', val: speed == null ? '–' : `${n1(speed)} min`, s: lvl(speed, 5, 30, false),
-     p: speed == null ? 'Bez tej danej liczymy dalej. Warto ją zmierzyć: szybkość kontaktu mocno wpływa na dodzwonienie.' : speed <= 5 ? 'Bardzo szybko. Tak trzymać.' : `Cel to do 5 minut. Im dłużej lead czeka, tym rzadziej odbiera telefon.`},
-    {k:'tries', t:'Próby dodzwonienia', val: tries == null ? '–' : n1(tries), s: lvl(tries, 5, 3, true),
-     p: tries == null ? 'Bez tej danej liczymy dalej.' : tries >= 5 ? 'Liczba prób jest wystarczająca.' : 'Cel to minimum 5–6 prób w 3 dni, o różnych porach.'},
-    {k:'missed', t:'Nieodebrane połączenia', val: missRate == null ? '–' : pc(missRate), s: missRate == null ? 'na' : lvl(missRate, .05, .15, false),
+    {k:'speed', t:'Czas do pierwszego kontaktu', val: speed == null ? '–' : `${n1(speed)} min`, s: lvl(speed, spG, spM, false),
+     p: speed == null ? 'Bez tej danej liczymy dalej. Warto ją zmierzyć: szybkość kontaktu mocno wpływa na dodzwonienie.' : speed <= spG ? 'Szybko, w granicach celu. Tak trzymać.' : `Cel to do ${n1(spG)} min. Im dłużej lead czeka, tym rzadziej odbiera telefon.`},
+    {k:'tries', t:'Próby dodzwonienia', val: tries == null ? '–' : n1(tries), s: lvl(tries, trG, trM, true),
+     p: tries == null ? 'Bez tej danej liczymy dalej.' : tries >= trG ? 'Liczba prób jest wystarczająca.' : `Cel to minimum ${n1(trG)} prób, o różnych porach dnia.`},
+    {k:'missed', t:'Nieodebrane połączenia', val: missRate == null ? '–' : pc(missRate), s: missRate == null ? 'na' : lvl(missRate, msG, msM, false),
      p: missRate == null ? 'Wpisz połączenia przychodzące i nieodebrane, żeby policzyć.' :
        `${n0(missed)} z ${n0(inc)} połączeń.` + (missed && perConn ? ` Jeśli każde to utracona rozmowa, to ok. ${n1(missed * perConn)} sprzedaży` + (unit ? ` i ${zl(missed * perConn * unit, 0)} zysku` : '') + ' w tym okresie.' : '')}
   ];
   $('diag').innerHTML = D.map(d => `<div class="dg ${d.s}"><small>${d.t}<span class="st-chip">${ST_LABEL[d.s]}</span></small><b>${d.val}</b><p>${esc(d.p)}</p></div>`).join('');
-  if (speed != null && speed > 5) flags.push(`Leady czekają średnio ${n1(speed)} min na pierwszy telefon. Cel to do 5 minut: automatyczne przekazanie leada do kolejki i powiadomienie konsultanta.`);
-  if (tries != null && tries < 5) flags.push(`Średnio ${n1(tries)} prób dodzwonienia to za mało. Ustalcie sekwencję minimum 5–6 prób w 3 dni z SMS-em po nieudanej próbie.`);
-  if (missRate != null && missRate > .05) flags.push(`${pc(missRate)} połączeń przychodzących zostaje bez odpowiedzi. Pomoże grafik pod godziny szczytu, oddzwanianie w ciągu 15 minut i voicebot poza godzinami pracy.`);
+  if (speed != null && speed > spG) flags.push(`Leady czekają średnio ${n1(speed)} min na pierwszy telefon. Cel to do ${n1(spG)} min: automatyczne przekazanie leada do kolejki i powiadomienie konsultanta.`);
+  if (tries != null && tries < trG) flags.push(`Średnio ${n1(tries)} prób dodzwonienia to za mało. Ustalcie sekwencję minimum ${n1(trG)} prób o różnych porach, z SMS-em po nieudanej próbie.`);
+  if (missRate != null && missRate > msG) flags.push(`${pc(missRate)} połączeń przychodzących zostaje bez odpowiedzi. Pomoże grafik pod godziny szczytu, oddzwanianie w ciągu 15 minut i voicebot poza godzinami pracy.`);
 
   // rekomendacje
   const main = neck ? REC[neck.k] : null;
@@ -612,6 +645,8 @@ document.addEventListener('input', e => {
 });
 $('form').addEventListener('submit', e => e.preventDefault());
 $('form2').addEventListener('submit', e => e.preventDefault());
+$('thr').addEventListener('submit', e => e.preventDefault());
+$('th-reset').addEventListener('click', () => { Object.entries(TH_DEF).forEach(([k, v]) => $(k).value = v); render(); });
 
 // ---- raport: wysyłka, druk, kopiowanie ----
 const status = m => { $('r-status').textContent = m; clearTimeout(status.t); status.t = setTimeout(() => $('r-status').textContent = '', 5000); };
