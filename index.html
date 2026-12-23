@@ -149,6 +149,13 @@ td small{display:block;color:var(--soft);font-size:13px}
 .thr legend small{color:var(--soft);font-weight:500}
 .thr .f{grid-template-columns:minmax(0,1fr) 90px}
 .thr .f small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.recedit summary{cursor:pointer;font:700 18px "Inter Tight",sans-serif;min-height:32px}
+.recedit .thg{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 24px}
+.recedit label{display:block;font-weight:600;margin:10px 0 4px}
+.recedit label small{color:var(--soft);font-weight:400}
+.recedit textarea,.recedit input{width:100%;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:8px 10px;font:inherit;font-size:16px;color:inherit}
+.recedit textarea{resize:vertical;line-height:1.45}
+.recedit textarea:focus,.recedit input:focus{border-color:var(--green);outline:none}
 /* rekomendacje */
 .rec{border-radius:16px;padding:16px 18px;margin-top:14px;border:2px solid var(--line)}
 .rec.main{border-color:var(--coral);background:light-dark(#fff1ee,#2a1713)}
@@ -295,6 +302,12 @@ details.rec summary{cursor:pointer;font:700 18px "Inter Tight",sans-serif;min-he
   <section class="sec">
    <h2>Rekomendacje</h2>
    <div id="recs"></div>
+   <details class="thr recedit" id="recedit">
+    <summary>Edytuj treść rekomendacji</summary>
+    <p class="note">Zmiany od razu widać w rekomendacjach i w raporcie (jeśli nie był ręcznie poprawiany). Zostają zapisane w tej przeglądarce. Wnioski z diagnozy call center tworzą się same z liczb.</p>
+    <form id="recform" class="thg" autocomplete="off"></form>
+    <div class="actions"><button class="btn ghost" id="rec-reset" type="button">Przywróć domyślne rekomendacje</button><span id="rec-status" class="note" role="status"></span></div>
+   </details>
   </section>
 
   <section class="sec" id="rep-sec">
@@ -522,6 +535,27 @@ const REC = {
     'Follow-up do zainteresowanych w ciągu 48 h, zamiast czekać, aż klient sam się odezwie.',
     'Codzienny coaching i premie powiązane ze sprzedażą, a nie z liczbą połączeń.']}
 };
+// własne treści rekomendacji (edytowane w aplikacji); puste = domyślne
+const RECKEY = 'mini-audyt-rekomendacje';
+let RX = {};
+try { RX = JSON.parse(localStorage.getItem(RECKEY) || '{}') || {}; } catch {}
+const rec = k => ({t: REC[k].t, items: RX[k]?.items ?? REC[k].items, svc: RX[k]?.svc ?? REC[k].svc});
+const REC_MODE = {contact:'oba modele', book:'model z umawianiem', show:'model z umawianiem', close:'model z umawianiem', sale:'sprzedaż przez telefon'};
+function recForm(){
+  $('recform').innerHTML = Object.keys(REC).map(k => { const r = rec(k); return `<fieldset>
+    <legend>${esc(r.t)} <small>${REC_MODE[k]}</small></legend>
+    <label for="re_${k}">Działania <small>każde w nowej linii</small></label>
+    <textarea id="re_${k}" rows="8">${esc(r.items.join('\n'))}</textarea>
+    <label for="rs_${k}">Usługa Prospoint <small>puste = bez tej linijki</small></label>
+    <input id="rs_${k}" value="${esc(r.svc)}" autocomplete="off">
+  </fieldset>`; }).join('');
+}
+function recSave(k){
+  const items = $('re_' + k).value.split('\n').map(s => s.trim()).filter(Boolean), svc = $('rs_' + k).value.trim();
+  const same = items.join('\n') === REC[k].items.join('\n') && svc === REC[k].svc;
+  if (same) delete RX[k]; else RX[k] = {items, svc};
+  try { localStorage.setItem(RECKEY, JSON.stringify(RX)); } catch {}
+}
 const ST_LABEL = {good:'dobrze', mid:'do poprawy', bad:'krytyczne', na:'brak danych'};
 const TH_DEF = {th_sp_g:5, th_sp_m:30, th_tr_g:5, th_tr_m:3, th_ms_g:5, th_ms_m:15};
 
@@ -579,14 +613,14 @@ function details(c){
   if (missRate != null && missRate > msG) flags.push(`${pc(missRate)} połączeń przychodzących zostaje bez odpowiedzi. Pomoże grafik pod godziny szczytu, oddzwanianie w ciągu 15 minut i voicebot poza godzinami pracy.`);
 
   // rekomendacje
-  const main = neck ? REC[neck.k] : null;
+  const main = neck ? rec(neck.k) : null;
   const others = c.st.filter(s => !neck || s.k !== neck.k);
   $('recs').innerHTML = (main ? `<div class="rec main"><h3>Najpierw: ${esc(main.t.toLowerCase())}</h3>
       <p>To wąskie gardło. Dojście do celu ${pc(neck.tgt)} daje +${n1(neck.toTarget.extra)} sprzedaży${unit ? ` i +${zl(neck.toTarget.profit, 0)} zysku` : ''} w tym okresie${(pm => pm ? ` (${pm.slice(3)})` : '')(perMonth(unit ? neck.toTarget.profit : neck.toTarget.rev))}.</p>
-      <ul>${main.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p class="svc">Usługa Prospoint: ${esc(main.svc)}</p></div>`
+      <ul>${main.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${main.svc ? `<p class="svc">Usługa Prospoint: ${esc(main.svc)}</p>` : ''}</div>`
       : '<div class="ok"><b>Wszystkie etapy są na poziomie celu.</b> Poniżej rekomendacje, które pomogą utrzymać wynik.</div>') +
     (flags.length ? `<div class="rec"><h3>Z diagnozy call center</h3><ul>${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '') +
-    others.map(s => `<details class="rec"><summary>${esc(REC[s.k].t)} · teraz ${pc(s.r)}, cel ${pc(s.tgt)}</summary><ul>${REC[s.k].items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p class="svc">Usługa Prospoint: ${esc(REC[s.k].svc)}</p></details>`).join('');
+    others.map(s => { const r = rec(s.k); return `<details class="rec"><summary>${esc(r.t)} · teraz ${pc(s.r)}, cel ${pc(s.tgt)}</summary><ul>${r.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${r.svc ? `<p class="svc">Usługa Prospoint: ${esc(r.svc)}</p>` : ''}</details>`; }).join('');
 
   const d = {hasCC, cc, total, fte, flags, main};
   // raport: składa się sam, dopóki nikt go nie poprawił
@@ -616,7 +650,7 @@ function reportHtml(c, d){
   L.push('</ul>');
   const items = [...(d.main ? d.main.items : []), ...d.flags];
   if (items.length) L.push(`<h2>Co rekomendujemy</h2><ol>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ol>`);
-  L.push(`<h2>Następny krok</h2><p>${d.main ? `Proponujemy: ${esc(d.main.svc)}. ` : ''}Umówmy krótką rozmowę, żeby omówić plan wdrożenia i sposób pomiaru efektów.</p>`);
+  L.push(`<h2>Następny krok</h2><p>${d.main && d.main.svc ? `Proponujemy: ${esc(d.main.svc)}. ` : ''}Umówmy krótką rozmowę, żeby omówić plan wdrożenia i sposób pomiaru efektów.</p>`);
   return L.join('\n');
 }
 
@@ -641,12 +675,23 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'report') { R.edited = true; R.html = $('report').innerHTML; saveR(); return; }
+  const m = /^r[es]_(\w+)$/.exec(e.target.id || '');
+  if (m && REC[m[1]]) recSave(m[1]);
   render();
 });
 $('form').addEventListener('submit', e => e.preventDefault());
 $('form2').addEventListener('submit', e => e.preventDefault());
 $('thr').addEventListener('submit', e => e.preventDefault());
 $('th-reset').addEventListener('click', () => { Object.entries(TH_DEF).forEach(([k, v]) => $(k).value = v); render(); });
+$('recform').addEventListener('submit', e => e.preventDefault());
+let recArmed = false;
+$('rec-reset').addEventListener('click', () => {
+  if (!recArmed) { recArmed = true; $('rec-reset').textContent = 'Na pewno? Twoje treści znikną'; setTimeout(() => { recArmed = false; $('rec-reset').textContent = 'Przywróć domyślne rekomendacje'; }, 4000); return; }
+  recArmed = false; $('rec-reset').textContent = 'Przywróć domyślne rekomendacje';
+  RX = {}; try { localStorage.removeItem(RECKEY); } catch {}
+  recForm(); render(); $('rec-status').textContent = 'Przywrócono domyślne treści.';
+});
+recForm();
 
 // ---- raport: wysyłka, druk, kopiowanie ----
 const status = m => { $('r-status').textContent = m; clearTimeout(status.t); status.t = setTimeout(() => $('r-status').textContent = '', 5000); };
