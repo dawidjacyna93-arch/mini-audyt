@@ -1,5 +1,5 @@
-// Mini audyt Prospoint – pamięć podręczna: najpierw sieć, bez sieci ostatnia zapisana wersja
-const CACHE = 'mini-audyt-v1';
+﻿// Mini audyt Prospoint – pamięć podręczna: najpierw sieć, bez sieci ostatnia zapisana wersja
+const CACHE = 'mini-audyt-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', e => {

@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mini audyt">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="claude:search" content="Kalkulator lejka sprzedaży i call center: wpisujesz budżet, leady, dodzwonione kontakty, umówione i odbyte spotkania oraz sprzedaże za wybrany okres. Strona liczy CPL, koszt umówienia, koszt odbytego spotkania i CAC, pokazuje lejek z wąskim gardłem i wylicza, o ile wzrośnie sprzedaż i zysk po poprawie każdej konwersji. Ciemnozielony nagłówek, biała część z tabelą symulacji.">
+<meta name="claude:search" content="Kalkulator lejka sprzedaży i call center z dwiema zakładkami. Szybki audyt liczy CPL, koszt umówienia, koszt odbytego spotkania i CAC, pokazuje wąskie gardło i zysk z poprawy konwersji. Pogłębiona analiza dodaje koszty call center i pełny CAC, diagnozę szybkości kontaktu i nieodebranych połączeń, rekomendacje oraz raport dla klienta do edycji, wysłania mailem lub wydruku.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -115,6 +115,63 @@ td small{display:block;color:var(--soft);font-size:13px}
 :root[data-theme=dark] .btn{background:#2f8f78}
 .note{color:var(--soft);font-size:14px;margin-top:10px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+/* zakładki */
+.tabs{display:flex;gap:6px;margin:0 0 18px;border-bottom:2px solid rgba(230,245,200,.25)}
+.tabs button{min-height:48px;padding:0 18px;border:0;background:transparent;color:var(--lime);font:700 17px "Inter Tight",sans-serif;cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--coral)}
+.card .note{margin:4px 0 0}
+.card h3 small{font-weight:500}
+.f input::placeholder{color:var(--soft);opacity:.8;font-size:14px}
+/* pełny koszt */
+.fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line);margin-top:10px}
+.fl>div{background:var(--bg);padding:12px 10px}
+.fl small{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.fl b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.fl span{font-size:13px;color:var(--soft)}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:14px 0 4px;background:var(--panel)}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+/* diagnoza */
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.dg{border-radius:14px;padding:14px;background:var(--panel);border-top:5px solid var(--line)}
+.dg.bad{border-top-color:var(--coral)}.dg.mid{border-top-color:#f5b301}.dg.good{border-top-color:#2f8f78}
+.dg small{display:block;color:var(--soft);font-weight:600}
+.dg b{display:block;font:700 28px/1.15 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.dg p{margin:6px 0 0;font-size:15px}
+.st-chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:9px;margin-left:6px;vertical-align:middle}
+.bad .st-chip{background:var(--coral);color:#fff}.mid .st-chip{background:#f5b301;color:#2a1d00}.good .st-chip{background:#2f8f78;color:#fff}.na .st-chip{background:var(--line);color:var(--soft)}
+/* rekomendacje */
+.rec{border-radius:16px;padding:16px 18px;margin-top:14px;border:2px solid var(--line)}
+.rec.main{border-color:var(--coral);background:light-dark(#fff1ee,#2a1713)}
+.rec h3{font:700 20px/1.2 "Inter Tight",sans-serif;margin:0}
+.rec.main h3{color:var(--coral-ink)}
+.rec ul{margin:10px 0 0;padding-left:20px}
+.rec li{margin:4px 0}
+.rec .svc{margin:10px 0 0;font-weight:600}
+details.rec summary{cursor:pointer;font:700 18px "Inter Tight",sans-serif;min-height:32px}
+/* raport */
+.repmeta{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 24px;margin-top:10px}
+.repmeta .f{grid-template-columns:minmax(0,1fr) minmax(0,190px)}
+.repmeta .f input{text-align:left}
+.report{margin-top:16px;border:2px dashed var(--line);border-radius:14px;padding:clamp(16px,3vw,32px);background:light-dark(#fff,#0f1d19);max-width:860px;min-height:200px}
+.report:focus{outline:none;border-color:var(--green);border-style:solid}
+.report h1{font:700 clamp(24px,3vw,30px)/1.15 "Inter Tight",sans-serif;margin:0 0 4px}
+.report h2{font:700 19px/1.2 "Inter Tight",sans-serif;margin:20px 0 6px;color:var(--green)}
+:root[data-theme=dark] .report h2{color:#7fd1b9}
+.report p{margin:6px 0}
+.report ul,.report ol{margin:6px 0;padding-left:22px}
+.report .meta{color:var(--soft);font-size:15px}
+.btn.ghost,:root[data-theme=dark] .btn.ghost{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+#printbox{display:none}
+@media print{
+  body>*:not(#printbox){display:none!important}
+  #printbox{display:block!important;color:#000;font:12pt/1.5 Inter,sans-serif}
+  #printbox h1{font:700 22pt/1.15 "Inter Tight",sans-serif;margin:0 0 4pt}
+  #printbox h2{font:700 14pt "Inter Tight",sans-serif;color:#00463c;margin:16pt 0 4pt}
+  #printbox .meta{color:#444}
+  @page{margin:18mm}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -126,6 +183,11 @@ td small{display:block;color:var(--soft);font-size:13px}
   <p class="brand">Prospoint</p>
   <h1>Mini audyt lejka sprzedaży</h1>
   <p class="lead">Wpisz wyniki marketingu i call center z wybranego okresu. Kalkulator pokaże koszty na każdym etapie, wąskie gardło i to, ile zarobisz więcej po jego poprawie.</p>
+
+  <div class="tabs" role="tablist" aria-label="Widok">
+   <button role="tab" id="tab-quick" data-t="quick">Szybki audyt</button>
+   <button role="tab" id="tab-det" data-t="det">Pogłębiona analiza</button>
+  </div>
 
   <div class="bar" role="group" aria-label="Okres">
    <span>Okres</span>
@@ -147,7 +209,7 @@ td small{display:block;color:var(--soft);font-size:13px}
    <button class="chip" data-m="phone">CC sprzedaje przez telefon</button>
   </div>
 
-  <div class="grid">
+  <div class="grid" id="v-quick">
    <form class="card" id="form" autocomplete="off">
     <h2>Dane z okresu</h2>
     <h3>Marketing</h3>
@@ -171,10 +233,65 @@ td small{display:block;color:var(--soft);font-size:13px}
     <div id="neck"></div>
    </div>
   </div>
+
+  <div class="grid" id="v-det" hidden>
+   <form class="card" id="form2" autocomplete="off">
+    <h2>Call center</h2>
+    <p class="note">Leady, rozmowy i sprzedaże bierzemy z zakładki Szybki audyt. Puste pole pomijamy, a reszta liczy się dalej.</p>
+    <h3>Koszty CC w tym okresie</h3>
+    <div class="f"><label for="cc_pay">Wynagrodzenia zespołu CC <small>zł, z narzutami</small></label><input id="cc_pay" inputmode="decimal" placeholder="brak danych"></div>
+    <div class="f"><label for="cc_tools">Telefonia, CRM, narzędzia <small>zł</small></label><input id="cc_tools" inputmode="decimal" placeholder="brak danych"></div>
+    <div class="f"><label for="cc_fte">Liczba konsultantów <small>pełne etaty</small></label><input id="cc_fte" inputmode="decimal" placeholder="brak danych"></div>
+    <h3>Szybkość i dostępność <small>(opcjonalne)</small></h3>
+    <div class="f"><label for="speed">Średni czas do pierwszego kontaktu <small>minuty od wpadnięcia leada</small></label><input id="speed" inputmode="decimal" placeholder="brak danych"></div>
+    <div class="f"><label for="tries">Średnia liczba prób dodzwonienia <small>na lead bez kontaktu</small></label><input id="tries" inputmode="decimal" placeholder="brak danych"></div>
+    <div class="f"><label for="inc">Połączenia przychodzące</label><input id="inc" inputmode="numeric" placeholder="brak danych"></div>
+    <div class="f"><label for="missed">W tym nieodebrane</label><input id="missed" inputmode="numeric" placeholder="brak danych"></div>
+    <p class="warn" id="warn2" hidden></p>
+   </form>
+
+   <div class="card" aria-live="polite">
+    <h2>Pełny koszt pozyskania</h2>
+    <div id="full"></div>
+   </div>
+  </div>
  </div>
 </header>
 
-<main class="band">
+<main class="band" id="m-det" hidden>
+ <div class="wrap">
+  <section class="sec">
+   <h2>Diagnoza call center</h2>
+   <p>Progi są orientacyjne. Wskaźnik bez danych pomijamy.</p>
+   <div class="diag" id="diag"></div>
+  </section>
+
+  <section class="sec">
+   <h2>Rekomendacje</h2>
+   <div id="recs"></div>
+  </section>
+
+  <section class="sec" id="rep-sec">
+   <h2>Raport dla klienta</h2>
+   <p>Raport składa się sam z danych. Kliknij w tekst, żeby go poprawić przed wysłaniem. Twoje zmiany zostają, dopóki nie klikniesz „Utwórz od nowa”.</p>
+   <div class="repmeta">
+    <div class="f"><label for="client">Nazwa klienta</label><input id="client" placeholder="np. Sieć klubów Fit" autocomplete="off"></div>
+    <div class="f"><label for="author">Przygotował</label><input id="author" value="Prospoint" autocomplete="off"></div>
+    <div class="f"><label for="cmail">E-mail klienta <small>do przycisku „Wyślij e-mailem”</small></label><input id="cmail" type="email" placeholder="opcjonalnie" autocomplete="off"></div>
+   </div>
+   <div class="report" id="report" contenteditable="true" spellcheck="true" aria-label="Treść raportu do edycji"></div>
+   <div class="actions">
+    <button class="btn" id="r-mail" type="button">Wyślij e-mailem</button>
+    <button class="btn ghost" id="r-print" type="button">Drukuj / zapisz PDF</button>
+    <button class="btn ghost" id="r-copy" type="button">Kopiuj tekst</button>
+    <button class="btn ghost" id="r-reset" type="button">Utwórz od nowa</button>
+    <span id="r-status" class="note" role="status"></span>
+   </div>
+  </section>
+ </div>
+</main>
+
+<main class="band" id="m-quick">
  <div class="wrap">
   <section class="sec">
    <h2>Ile kosztuje każdy etap</h2>
@@ -202,16 +319,22 @@ td small{display:block;color:var(--soft);font-size:13px}
   </section>
  </div>
 </main>
+<div id="printbox"></div>
 
 <script>
 {
 const $ = id => document.getElementById(id);
 const KEY = 'mini-audyt-v1';
-const FIELDS = ['budget','leads','conn','booked','visits','sales','value','margin','t_contact','t_book','t_show','t_close','t_sale','d1','d2'];
-const S = {period:'month', mode:'book'};
+const FIELDS = ['budget','leads','conn','booked','visits','sales','value','margin','t_contact','t_book','t_show','t_close','t_sale','d1','d2',
+  'cc_pay','cc_tools','cc_fte','speed','tries','inc','missed','client','author','cmail'];
+const S = {period:'month', mode:'book', tab:'quick'};
+const RKEY = 'mini-audyt-raport';
+let R = {html:'', edited:false};
+try { R = {...R, ...JSON.parse(localStorage.getItem(RKEY) || '{}')}; } catch {}
+const saveR = () => { try { localStorage.setItem(RKEY, JSON.stringify(R)); } catch {} };
 
 // ---- zapis między wizytami (tylko w tej przeglądarce) ----
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { Object.assign(S, {period:s.period||S.period, mode:s.mode||S.mode}); FIELDS.forEach(k => { if (s[k] != null && $(k)) $(k).value = s[k]; }); } } catch {}
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { Object.assign(S, {period:s.period||S.period, mode:s.mode||S.mode, tab:s.tab||S.tab}); FIELDS.forEach(k => { if (s[k] != null && $(k)) $(k).value = s[k]; }); } } catch {}
 const save = () => { try { const o = {...S}; FIELDS.forEach(k => o[k] = $(k).value); localStorage.setItem(KEY, JSON.stringify(o)); } catch {} };
 
 // ---- pomocnicze ----
@@ -225,6 +348,8 @@ const n0 = v => isFinite(v) ? Math.round(v).toLocaleString('pl-PL') : '–';
 const n1 = v => isFinite(v) ? v.toLocaleString('pl-PL', {maximumFractionDigits: 1}) : '–';
 const pc = v => isFinite(v) ? (v * 100).toLocaleString('pl-PL', {maximumFractionDigits: 1}) + '%' : '–';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// pole opcjonalne: puste = brak danych (null), wtedy wskaźnik pomijamy
+const opt = id => { const s = String($(id).value).trim(); if (!s) return null; const v = parseFloat(s.replace(/\s/g,'').replace(',', '.')); return isFinite(v) && v >= 0 ? v : null; };
 
 // ---- okres ----
 function period(){
@@ -269,6 +394,9 @@ function render(){
   $('dates').hidden = S.period !== 'custom';
   document.querySelectorAll('.bk').forEach(e => e.classList.toggle('off', S.mode !== 'book'));
   document.querySelectorAll('.ph').forEach(e => e.classList.toggle('off', S.mode !== 'phone'));
+  const det = S.tab === 'det';
+  $('tab-quick').setAttribute('aria-selected', !det); $('tab-det').setAttribute('aria-selected', det);
+  $('v-quick').hidden = det; $('m-quick').hidden = det; $('v-det').hidden = !det; $('m-det').hidden = !det;
 
   const P = period(), mf = 30.4 / P.days;                 // mnożnik do miesiąca
   $('range').textContent = (P.days === 1 ? dShow(P.a) : `${dShow(P.a)} – ${dShow(P.b)}`) + ` · ${P.days} ${P.days === 1 ? 'dzień' : 'dni'}`;
@@ -332,8 +460,131 @@ function render(){
         <td>${t ? `+${zl(unit ? t.profit : t.rev, 0)}<small>${unit ? 'zysku' : 'przychodu'} przy ${pc(s.tgt)}</small>` : 'cel osiągnięty'}</td></tr>`;
     }).join('') + '</tbody>';
 
+  const ctx = {P, v, st, unit, neck, pp, perMonth};
+  ctx.d = details(ctx);
   save();
-  return {P, v, st, unit, neck, pp};
+  return ctx;
+}
+
+// ---- pogłębiona analiza ----
+const REC = {
+  contact:{t:'Dodzwonienie do leadów', svc:'AI & CC Automation albo naprawa call center z planem 30/60/90 dni', items:[
+    'Pierwszy telefon w ciągu 5 minut od wpadnięcia leada: lead trafia od razu do kolejki konsultanta, nie do arkusza.',
+    'Minimum 5–6 prób w ciągu 3 dni, o różnych porach dnia, z SMS-em po nieudanej próbie.',
+    'Grafik call center dopasowany do godzin, w których wpada najwięcej leadów, także wieczorami i w weekendy.',
+    'Voicebot albo automatyczny SMS do pierwszego kontaktu i kwalifikacji poza godzinami pracy.']},
+  book:{t:'Umawialność', svc:'CC Performance 360 albo Business Audit', items:[
+    'Odsłuch i ocena próbki rozmów: w którym momencie rozmowa się urywa i jakie obiekcje padają najczęściej.',
+    'Nowy skrypt z obsługą 5 najczęstszych obiekcji i jednym celem rozmowy: umówienie konkretnego terminu.',
+    'Codzienny coaching team leadera na nagraniach i tablica wyników umówień na konsultanta.',
+    'Premia za umówienia, które się odbyły, a nie za liczbę wykonanych telefonów.',
+    'Sprawdzenie jakości leadów z kampanii: czy problem nie zaczyna się już w marketingu.']},
+  show:{t:'Stawiennictwo', svc:'AI & CC Automation: automatyczne potwierdzenia i przypomnienia', items:[
+    'SMS z potwierdzeniem od razu po umówieniu oraz przypomnienia 24 h i 2 h przed spotkaniem.',
+    'Krótszy czas od umówienia do spotkania: najlepiej termin w ciągu 2–3 dni.',
+    'Telefon potwierdzający dzień wcześniej, a przy odwołaniu od razu propozycja nowego terminu.',
+    'Potwierdzenia przez voicebota, żeby odciążyć konsultantów.']},
+  close:{t:'Domykanie po spotkaniu', svc:'Manager Academy albo Business Transformation', items:[
+    'Jeden standard spotkania sprzedażowego: diagnoza potrzeb, oferta, domknięcie, ustalony następny krok.',
+    'Follow-up w ciągu 24 h do każdej osoby, która nie kupiła na spotkaniu.',
+    'Powody odmów zapisywane w CRM i cotygodniowy przegląd wyników sprzedawców z managerem.',
+    'Szkolenie i coaching sprzedawców oraz managerów na prawdziwych przypadkach.']},
+  sale:{t:'Sprzedaż z rozmowy', svc:'CC Performance 360 albo Business Audit', items:[
+    'Odsłuch próbki rozmów i porównanie najlepszych konsultantów z resztą zespołu.',
+    'Skrypt sprzedażowy z jasną ofertą, obsługą obiekcji i domknięciem w trakcie rozmowy.',
+    'Follow-up do zainteresowanych w ciągu 48 h, zamiast czekać, aż klient sam się odezwie.',
+    'Codzienny coaching i premie powiązane ze sprzedażą, a nie z liczbą połączeń.']}
+};
+const ST_LABEL = {good:'dobrze', mid:'do poprawy', bad:'krytyczne', na:'brak danych'};
+
+function details(c){
+  const {v, unit, neck, perMonth} = c;
+  const pay = opt('cc_pay'), tools = opt('cc_tools'), fte = opt('cc_fte');
+  const speed = opt('speed'), tries = opt('tries'), inc = opt('inc'), missed = opt('missed');
+  const hasCC = pay != null || tools != null, cc = (pay || 0) + (tools || 0), total = v.budget + cc;
+
+  // pełny koszt i wydajność
+  const third = S.mode === 'book' ? ['Umówione na konsultanta', v.booked] : ['Sprzedaże na konsultanta', v.sales];
+  const tiles = [
+    ['Pełny CAC · marketing + CC', hasCC && v.sales ? zl(total / v.sales) : '–', hasCC ? `sam marketing: ${zl(v.budget / v.sales)}` : 'wpisz koszty CC'],
+    ['Koszt CC na rozmowę', hasCC && v.conn ? zl(cc / v.conn) : '–', `${n0(v.conn)} rozmów`],
+    ['Koszt CC na sprzedaż', hasCC && v.sales ? zl(cc / v.sales) : '–', hasCC ? `koszt CC razem ${zl(cc, 0)}` : 'wpisz koszty CC'],
+    ['Zysk po wszystkich kosztach', unit ? zl(v.sales * unit - total, 0) : '–', unit ? 'marża minus marketing i CC' : 'wpisz marżę'],
+    ['Leady na konsultanta', fte ? n1(v.leads / fte) : '–', fte ? `etaty: ${n1(fte)}, w okresie` : 'wpisz liczbę konsultantów'],
+    ['Rozmowy na konsultanta', fte ? n1(v.conn / fte) : '–', 'w okresie'],
+    [third[0], fte ? n1(third[1] / fte) : '–', 'w okresie']
+  ];
+  let full = `<div class="fl">${tiles.map(([a, b, s]) => `<div><small>${a}</small><b>${b}</b><span>${esc(s)}</span></div>`).join('')}</div>`;
+  if (hasCC && total) {
+    const m = v.budget / total * 100;
+    full += `<div class="split" aria-hidden="true"><i style="width:${m}%;background:var(--green)"></i><i style="width:${100 - m}%;background:var(--coral)"></i></div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Marketing ${n1(m)}%</span><span><i style="background:var(--coral)"></i>Call center ${n1(100 - m)}%</span></div>`;
+  }
+  if (hasCC && neck && v.sales) full += `<p class="note">Po poprawie wąskiego gardła (${esc(neck.name.toLowerCase())}) pełny CAC spadnie z <b>${zl(total / v.sales, 0)}</b> do <b>${zl(total / (v.sales + neck.toTarget.extra), 0)}</b>.</p>`;
+  $('full').innerHTML = full;
+  const w2 = [];
+  if (inc != null && missed != null && missed > inc) w2.push('Nieodebranych jest więcej niż wszystkich połączeń przychodzących.');
+  $('warn2').hidden = !w2.length; $('warn2').textContent = w2.join(' ');
+
+  // diagnoza
+  const lvl = (x, good, mid, higherBetter) => x == null ? 'na' : higherBetter ? (x >= good ? 'good' : x >= mid ? 'mid' : 'bad') : (x <= good ? 'good' : x <= mid ? 'mid' : 'bad');
+  const missRate = inc && missed != null && missed <= inc ? missed / inc : null;
+  const perConn = v.conn ? v.sales / v.conn : 0;           // ile sprzedaży daje jedna rozmowa
+  const flags = [];
+  const D = [
+    {k:'speed', t:'Czas do pierwszego kontaktu', val: speed == null ? '–' : `${n1(speed)} min`, s: lvl(speed, 5, 30, false),
+     p: speed == null ? 'Bez tej danej liczymy dalej. Warto ją zmierzyć: szybkość kontaktu mocno wpływa na dodzwonienie.' : speed <= 5 ? 'Bardzo szybko. Tak trzymać.' : `Cel to do 5 minut. Im dłużej lead czeka, tym rzadziej odbiera telefon.`},
+    {k:'tries', t:'Próby dodzwonienia', val: tries == null ? '–' : n1(tries), s: lvl(tries, 5, 3, true),
+     p: tries == null ? 'Bez tej danej liczymy dalej.' : tries >= 5 ? 'Liczba prób jest wystarczająca.' : 'Cel to minimum 5–6 prób w 3 dni, o różnych porach.'},
+    {k:'missed', t:'Nieodebrane połączenia', val: missRate == null ? '–' : pc(missRate), s: missRate == null ? 'na' : lvl(missRate, .05, .15, false),
+     p: missRate == null ? 'Wpisz połączenia przychodzące i nieodebrane, żeby policzyć.' :
+       `${n0(missed)} z ${n0(inc)} połączeń.` + (missed && perConn ? ` Jeśli każde to utracona rozmowa, to ok. ${n1(missed * perConn)} sprzedaży` + (unit ? ` i ${zl(missed * perConn * unit, 0)} zysku` : '') + ' w tym okresie.' : '')}
+  ];
+  $('diag').innerHTML = D.map(d => `<div class="dg ${d.s}"><small>${d.t}<span class="st-chip">${ST_LABEL[d.s]}</span></small><b>${d.val}</b><p>${esc(d.p)}</p></div>`).join('');
+  if (speed != null && speed > 5) flags.push(`Leady czekają średnio ${n1(speed)} min na pierwszy telefon. Cel to do 5 minut: automatyczne przekazanie leada do kolejki i powiadomienie konsultanta.`);
+  if (tries != null && tries < 5) flags.push(`Średnio ${n1(tries)} prób dodzwonienia to za mało. Ustalcie sekwencję minimum 5–6 prób w 3 dni z SMS-em po nieudanej próbie.`);
+  if (missRate != null && missRate > .05) flags.push(`${pc(missRate)} połączeń przychodzących zostaje bez odpowiedzi. Pomoże grafik pod godziny szczytu, oddzwanianie w ciągu 15 minut i voicebot poza godzinami pracy.`);
+
+  // rekomendacje
+  const main = neck ? REC[neck.k] : null;
+  const others = c.st.filter(s => !neck || s.k !== neck.k);
+  $('recs').innerHTML = (main ? `<div class="rec main"><h3>Najpierw: ${esc(main.t.toLowerCase())}</h3>
+      <p>To wąskie gardło. Dojście do celu ${pc(neck.tgt)} daje +${n1(neck.toTarget.extra)} sprzedaży${unit ? ` i +${zl(neck.toTarget.profit, 0)} zysku` : ''} w tym okresie${(pm => pm ? ` (${pm.slice(3)})` : '')(perMonth(unit ? neck.toTarget.profit : neck.toTarget.rev))}.</p>
+      <ul>${main.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p class="svc">Usługa Prospoint: ${esc(main.svc)}</p></div>`
+      : '<div class="ok"><b>Wszystkie etapy są na poziomie celu.</b> Poniżej rekomendacje, które pomogą utrzymać wynik.</div>') +
+    (flags.length ? `<div class="rec"><h3>Z diagnozy call center</h3><ul>${flags.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div>` : '') +
+    others.map(s => `<details class="rec"><summary>${esc(REC[s.k].t)} · teraz ${pc(s.r)}, cel ${pc(s.tgt)}</summary><ul>${REC[s.k].items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><p class="svc">Usługa Prospoint: ${esc(REC[s.k].svc)}</p></details>`).join('');
+
+  const d = {hasCC, cc, total, fte, flags, main};
+  // raport: składa się sam, dopóki nikt go nie poprawił
+  if (!R.edited && document.activeElement !== $('report')) { R.html = reportHtml(c, d); $('report').innerHTML = R.html; saveR(); }
+  else if (!$('report').innerHTML) $('report').innerHTML = R.html;
+  return d;
+}
+
+function reportHtml(c, d){
+  const {v, st, unit, neck, perMonth} = c;
+  const client = $('client').value.trim(), author = $('author').value.trim();
+  const L = [];
+  L.push(`<h1>Mini audyt lejka sprzedaży${client ? ': ' + esc(client) : ''}</h1>`);
+  L.push(`<p class="meta">Okres: ${esc($('range').textContent)} · Model: ${S.mode === 'book' ? 'call center umawia spotkania' : 'call center sprzedaje przez telefon'}${author ? ' · Przygotował: ' + esc(author) : ''}</p>`);
+  L.push('<h2>Najważniejszy wniosek</h2>');
+  if (neck) {
+    const g = neck.toTarget;
+    L.push(`<p>Wąskim gardłem jest <b>${esc(neck.name.toLowerCase())}</b>: teraz ${pc(neck.r)}, cel ${pc(neck.tgt)}. Dojście do celu przy tym samym budżecie da w tym okresie <b>+${n1(g.extra)} sprzedaży</b>, <b>+${zl(g.rev, 0)} przychodu</b>${unit ? ` i <b>+${zl(g.profit, 0)} zysku</b>` : ''}${(pm => pm ? ` (${pm.slice(3)})` : '')(perMonth(unit ? g.profit : g.rev))}.</p>`);
+  } else L.push('<p>Wszystkie etapy lejka są na poziomie celu albo wyżej.</p>');
+  L.push('<h2>Wyniki w liczbach</h2><ul>');
+  L.push(`<li>Budżet marketingowy ${zl(v.budget, 0)}, leady ${n0(v.leads)}, CPL ${zl(v.budget / v.leads)}</li>`);
+  if (S.mode === 'book') L.push(`<li>Umówione ${n0(v.booked)} (CPB ${zl(v.budget / v.booked)}), odbyte ${n0(v.visits)} (CPV ${zl(v.budget / v.visits)})</li>`);
+  L.push(`<li>Sprzedaże ${n0(v.sales)}, CAC ${zl(v.budget / v.sales)}${d.hasCC ? `, pełny CAC z kosztami call center ${zl(d.total / v.sales)}` : ''}</li>`);
+  if (unit) L.push(`<li>Przychód ${zl(v.sales * v.value, 0)}, zysk po marży i kosztach ${zl(v.sales * unit - d.total, 0)}</li>`);
+  L.push('</ul><h2>Konwersje na etapach</h2><ul>');
+  st.forEach(s => L.push(`<li>${esc(s.name)}: ${pc(s.r)} (cel ${pc(s.tgt)})${neck && neck.k === s.k ? ' – wąskie gardło' : ''}</li>`));
+  L.push('</ul>');
+  const items = [...(d.main ? d.main.items : []), ...d.flags];
+  if (items.length) L.push(`<h2>Co rekomendujemy</h2><ol>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ol>`);
+  L.push(`<h2>Następny krok</h2><p>${d.main ? `Proponujemy: ${esc(d.main.svc)}. ` : ''}Umówmy krótką rozmowę, żeby omówić plan wdrożenia i sposób pomiaru efektów.</p>`);
+  return L.join('\n');
 }
 
 // ---- podsumowanie do skopiowania ----
@@ -350,12 +601,38 @@ function summary(){
 
 // ---- zdarzenia ----
 document.addEventListener('click', e => {
-  const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]');
+  const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]'), t = e.target.closest('[data-t]');
   if (p) { S.period = p.dataset.p; render(); }
   if (m) { S.mode = m.dataset.m; render(); }
+  if (t) { S.tab = t.dataset.t; render(); }
 });
-document.addEventListener('input', render);
+document.addEventListener('input', e => {
+  if (e.target.id === 'report') { R.edited = true; R.html = $('report').innerHTML; saveR(); return; }
+  render();
+});
 $('form').addEventListener('submit', e => e.preventDefault());
+$('form2').addEventListener('submit', e => e.preventDefault());
+
+// ---- raport: wysyłka, druk, kopiowanie ----
+const status = m => { $('r-status').textContent = m; clearTimeout(status.t); status.t = setTimeout(() => $('r-status').textContent = '', 5000); };
+const repText = () => $('report').innerText.replace(/\n{3,}/g, '\n\n').trim();
+$('r-mail').addEventListener('click', async () => {
+  const text = repText();
+  try { await navigator.clipboard.writeText(text); } catch {}
+  const subj = 'Mini audyt lejka sprzedaży' + ($('client').value.trim() ? ' – ' + $('client').value.trim() : '');
+  location.href = `mailto:${encodeURIComponent($('cmail').value.trim())}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}`;
+  status('Otwieram program pocztowy. Treść jest też skopiowana, gdyby mail był pusty.');
+});
+$('r-print').addEventListener('click', () => { $('printbox').innerHTML = $('report').innerHTML; window.print(); });
+$('r-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(repText()); status('Skopiowano.'); } catch { status('Przeglądarka nie pozwoliła skopiować.'); }
+});
+let resetArmed = false;
+$('r-reset').addEventListener('click', () => {
+  if (R.edited && !resetArmed) { resetArmed = true; $('r-reset').textContent = 'Na pewno? Twoje zmiany znikną'; setTimeout(() => { resetArmed = false; $('r-reset').textContent = 'Utwórz od nowa'; }, 4000); return; }
+  resetArmed = false; $('r-reset').textContent = 'Utwórz od nowa';
+  R.edited = false; $('report').blur(); render(); status('Raport utworzony od nowa z aktualnych danych.');
+});
 $('copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(summary()); $('copied').textContent = 'Skopiowano.'; }
   catch { $('copied').textContent = 'Przeglądarka nie pozwoliła skopiować.'; }
