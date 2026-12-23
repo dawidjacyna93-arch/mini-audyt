@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini audyt Prospoint</title>
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mini audyt">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="Kalkulator lejka sprzedaży i call center: wpisujesz budżet, leady, dodzwonione kontakty, umówione i odbyte spotkania oraz sprzedaże za wybrany okres. Strona liczy CPL, koszt umówienia, koszt odbytego spotkania i CAC, pokazuje lejek z wąskim gardłem i wylicza, o ile wzrośnie sprzedaż i zysk po poprawie każdej konwersji. Ciemnozielony nagłówek, biała część z tabelą symulacji.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#10201c,#e9f2ee);--soft:light-dark(#4f625c,#a5b8b1);
+  --line:light-dark(#dbe5e1,#24362f);--panel:light-dark(#f3f7f5,#13221d);
+  --green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--coral-ink:light-dark(#c9412c,#ff8a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--green);color:#fff}
+.top{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top))}
+.top h1{font-size:clamp(32px,5vw,50px)}
+.brand{margin:0 0 10px;font:700 20px/1 "Inter Tight",sans-serif;color:var(--lime)}
+.top .lead{color:var(--lime);margin:8px 0 22px;max-width:62ch}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* okres i model */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar>span{font-weight:600;color:var(--lime);margin-right:4px;font-size:15px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid rgba(230,245,200,.45);background:transparent;color:#fff;font-weight:600;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:var(--green)}
+.dates{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dates input{min-height:44px;border-radius:12px;border:2px solid rgba(230,245,200,.45);background:rgba(255,255,255,.08);color:#fff;padding:0 10px;font-size:16px;color-scheme:dark}
+.range{color:var(--lime);font-size:15px}
+
+/* siatka główna */
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);margin-top:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);color:var(--ink);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+.card h2{font-size:22px;margin-bottom:4px}
+.card h3{font-size:16px;margin:18px 0 8px;color:var(--soft);font-family:Inter,sans-serif;font-weight:700}
+.card h3:first-of-type{margin-top:12px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.f label{font-weight:600}
+.f small{display:block;color:var(--soft);font-weight:400;font-size:13px}
+.f input{width:100%;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);padding:0 10px;font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
+.f input:focus{border-color:var(--green);outline:none}
+.f.off{display:none}
+.warn{color:var(--coral-ink);font-weight:600;font-size:14px;margin:10px 0 0}
+
+/* lejek */
+.funnel{display:grid;gap:4px;margin-top:10px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.st .nm{font-weight:600}
+.st .n{font-weight:700;font-variant-numeric:tabular-nums}
+.st .b{grid-column:1/-1;height:26px;background:var(--panel);border-radius:6px;overflow:hidden}
+.st .b i{display:block;height:100%;background:var(--green);border-radius:6px}
+:root[data-theme=dark] .st .b i{background:#2f8f78}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .st .b i{background:#2f8f78}}
+.cv{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:4px 0 8px 12px;border-left:3px solid var(--line);margin-left:8px;font-size:14px;color:var(--soft)}
+.cv b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.cv.neck{border-left-color:var(--coral)}
+.cv.neck b{color:var(--coral-ink)}
+.tag{background:var(--coral);color:#fff;font-weight:700;font-size:13px;padding:2px 8px;border-radius:10px}
+
+/* wąskie gardło */
+.neckbox{margin-top:16px;border-radius:14px;padding:16px;background:light-dark(#fff1ee,#2a1713);border:2px solid var(--coral)}
+.neckbox h2{font-size:clamp(22px,3vw,28px);color:var(--coral-ink)}
+.neckbox p{margin:8px 0 0}
+.big{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:12px}
+.big div{display:grid}
+.big b{font:700 clamp(26px,4vw,36px)/1.05 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.big small{color:var(--soft);font-size:14px}
+.ok{margin-top:16px;border-radius:14px;padding:16px;background:var(--panel)}
+
+/* koszty */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line);margin-top:14px}
+.kpi{background:var(--bg);padding:14px 12px}
+.kpi small{display:block;color:var(--soft);font-weight:600;font-size:14px}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi span{font-size:13px;color:var(--soft)}
+.kpi.off{display:none}
+section+section{margin-top:clamp(28px,4vw,48px)}
+.sec h2{font-size:clamp(24px,3vw,32px)}
+.sec>p{color:var(--soft);margin:6px 0 0;max-width:70ch}
+
+/* symulacja */
+.sim{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 0 6px}
+.sim label{font-weight:600}
+.sim input[type=range]{width:min(320px,100%);accent-color:var(--green);min-height:44px}
+.sim output{font:700 24px "Inter Tight",sans-serif;min-width:5ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td b{font-weight:700}
+tr.neck td:first-child b{color:var(--coral-ink)}
+td small{display:block;color:var(--soft);font-size:13px}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 24px;margin-top:10px}
+.targets .f{grid-template-columns:minmax(0,1fr) 100px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.btn{min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--green);color:#fff;font-weight:700;cursor:pointer}
+:root[data-theme=dark] .btn{background:#2f8f78}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;white-space:normal;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <p class="brand">Prospoint</p>
+  <h1>Mini audyt lejka sprzedaży</h1>
+  <p class="lead">Wpisz wyniki marketingu i call center z wybranego okresu. Kalkulator pokaże koszty na każdym etapie, wąskie gardło i to, ile zarobisz więcej po jego poprawie.</p>
+
+  <div class="bar" role="group" aria-label="Okres">
+   <span>Okres</span>
+   <button class="chip" data-p="today">Dziś</button>
+   <button class="chip" data-p="yday">Wczoraj</button>
+   <button class="chip" data-p="month">Ten miesiąc</button>
+   <button class="chip" data-p="prev">Poprzedni miesiąc</button>
+   <button class="chip" data-p="custom">Wybierz daty</button>
+  </div>
+  <div class="bar dates" id="dates" hidden>
+   <span>Od</span><input type="date" id="d1" aria-label="Data od">
+   <span>do</span><input type="date" id="d2" aria-label="Data do">
+  </div>
+  <p class="range" id="range"></p>
+
+  <div class="bar" role="group" aria-label="Model sprzedaży">
+   <span>Model</span>
+   <button class="chip" data-m="book">CC umawia spotkania</button>
+   <button class="chip" data-m="phone">CC sprzedaje przez telefon</button>
+  </div>
+
+  <div class="grid">
+   <form class="card" id="form" autocomplete="off">
+    <h2>Dane z okresu</h2>
+    <h3>Marketing</h3>
+    <div class="f"><label for="budget">Wydany budżet <small>zł</small></label><input id="budget" inputmode="decimal" value="20000"></div>
+    <div class="f"><label for="leads">Liczba leadów <small>wszystkie, które trafiły do CC</small></label><input id="leads" inputmode="numeric" value="500"></div>
+    <h3>Call center</h3>
+    <div class="f"><label for="conn">Dodzwonione kontakty <small>leady, z którymi była rozmowa</small></label><input id="conn" inputmode="numeric" value="310"></div>
+    <div class="f bk"><label for="booked">Leady umówione</label><input id="booked" inputmode="numeric" value="85"></div>
+    <div class="f bk"><label for="visits">Spotkania odbyte</label><input id="visits" inputmode="numeric" value="55"></div>
+    <div class="f"><label for="sales">Liczba sprzedaży</label><input id="sales" inputmode="numeric" value="18"></div>
+    <h3>Wartość sprzedaży</h3>
+    <div class="f"><label for="value">Średni przychód z jednej sprzedaży <small>zł</small></label><input id="value" inputmode="decimal" value="3000"></div>
+    <div class="f"><label for="margin">Marża <small>% przychodu, który zostaje jako zysk</small></label><input id="margin" inputmode="decimal" value="40"></div>
+    <p class="warn" id="warn" hidden></p>
+    <p class="note">Przykładowe liczby. Wpisz swoje.</p>
+   </form>
+
+   <div class="card" aria-live="polite">
+    <h2>Lejek</h2>
+    <div class="funnel" id="funnel"></div>
+    <div id="neck"></div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap">
+  <section class="sec">
+   <h2>Ile kosztuje każdy etap</h2>
+   <div class="kpis" id="kpis"></div>
+  </section>
+
+  <section class="sec">
+   <h2>Ile zyskasz na poprawie każdej konwersji</h2>
+   <p>Przesuń suwak, żeby zobaczyć efekt poprawy jednego etapu o wybraną liczbę punktów procentowych. Pozostałe etapy i budżet zostają bez zmian.</p>
+   <div class="sim"><label for="pp">Poprawa o</label><input type="range" id="pp" min="1" max="20" step="1" value="5"><output id="ppv" for="pp">5 pkt %</output></div>
+   <div class="scroll"><table class="stack" id="tbl"></table></div>
+  </section>
+
+  <section class="sec">
+   <h2>Cele dla etapów</h2>
+   <p>Według nich wybieramy wąskie gardło: to etap, którego dojście do celu da najwięcej zysku. To założenia do ustawienia pod firmę, nie średnie rynkowe.</p>
+   <div class="targets">
+    <div class="f"><label for="t_contact">Dodzwonienie</label><input id="t_contact" inputmode="decimal" value="80"></div>
+    <div class="f bk"><label for="t_book">Umawialność</label><input id="t_book" inputmode="decimal" value="40"></div>
+    <div class="f bk"><label for="t_show">Stawiennictwo</label><input id="t_show" inputmode="decimal" value="75"></div>
+    <div class="f bk"><label for="t_close">Domykanie po spotkaniu</label><input id="t_close" inputmode="decimal" value="35"></div>
+    <div class="f ph"><label for="t_sale">Sprzedaż z rozmowy</label><input id="t_sale" inputmode="decimal" value="12"></div>
+   </div>
+   <div class="actions"><button class="btn" id="copy" type="button">Kopiuj podsumowanie</button><span id="copied" class="note" role="status"></span></div>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const KEY = 'mini-audyt-v1';
+const FIELDS = ['budget','leads','conn','booked','visits','sales','value','margin','t_contact','t_book','t_show','t_close','t_sale','d1','d2'];
+const S = {period:'month', mode:'book'};
+
+// ---- zapis między wizytami (tylko w tej przeglądarce) ----
+try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { Object.assign(S, {period:s.period||S.period, mode:s.mode||S.mode}); FIELDS.forEach(k => { if (s[k] != null && $(k)) $(k).value = s[k]; }); } } catch {}
+const save = () => { try { const o = {...S}; FIELDS.forEach(k => o[k] = $(k).value); localStorage.setItem(KEY, JSON.stringify(o)); } catch {} };
+
+// ---- pomocnicze ----
+const num = id => { const v = parseFloat(String($(id).value).replace(/\s/g,'').replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; };
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pDate = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const dShow = d => d.toLocaleDateString('pl-PL', {day:'numeric', month:'long', year:'numeric'});
+const zl = (v, dec) => isFinite(v) ? v.toLocaleString('pl-PL', {maximumFractionDigits: dec ?? (Math.abs(v) < 100 ? 2 : 0), minimumFractionDigits: 0}) + ' zł' : '–';
+const n0 = v => isFinite(v) ? Math.round(v).toLocaleString('pl-PL') : '–';
+const n1 = v => isFinite(v) ? v.toLocaleString('pl-PL', {maximumFractionDigits: 1}) : '–';
+const pc = v => isFinite(v) ? (v * 100).toLocaleString('pl-PL', {maximumFractionDigits: 1}) + '%' : '–';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---- okres ----
+function period(){
+  const t = new Date(); t.setHours(0,0,0,0);
+  let a, b;
+  if (S.period === 'today') a = b = t;
+  else if (S.period === 'yday') { a = new Date(t); a.setDate(t.getDate()-1); b = a; }
+  else if (S.period === 'month') { a = new Date(t.getFullYear(), t.getMonth(), 1); b = t; }
+  else if (S.period === 'prev') { a = new Date(t.getFullYear(), t.getMonth()-1, 1); b = new Date(t.getFullYear(), t.getMonth(), 0); }
+  else { a = $('d1').value ? pDate($('d1').value) : new Date(t.getFullYear(), t.getMonth(), 1); b = $('d2').value ? pDate($('d2').value) : t; if (b < a) [a, b] = [b, a]; }
+  const days = Math.round((b - a) / 864e5) + 1;
+  return {a, b, days};
+}
+
+// ---- obliczenia ----
+const STAGES = {
+  contact:{name:'Dodzwonienie', from:'leads', to:'conn', who:'CC', what:'dodzwanialność do leadów'},
+  book:{name:'Umawialność', from:'conn', to:'booked', who:'CC', what:'umawialność z rozmów'},
+  show:{name:'Stawiennictwo', from:'booked', to:'visits', who:'CC / przypomnienia', what:'stawiennictwo na spotkaniach'},
+  close:{name:'Domykanie po spotkaniu', from:'visits', to:'sales', who:'Sprzedaż', what:'domykanie sprzedaży po spotkaniu'},
+  sale:{name:'Sprzedaż z rozmowy', from:'conn', to:'sales', who:'CC', what:'konwersję sprzedaży z rozmów'}
+};
+const LABEL = {leads:'Leady', conn:'Dodzwonione', booked:'Umówione', visits:'Odbyte', sales:'Sprzedaże'};
+
+function calc(){
+  const keys = S.mode === 'book' ? ['contact','book','show','close'] : ['contact','sale'];
+  const v = {budget:num('budget'), leads:num('leads'), conn:num('conn'), booked:num('booked'), visits:num('visits'), sales:num('sales'), value:num('value'), margin:num('margin')/100};
+  const st = keys.map(k => { const s = STAGES[k], f = v[s.from], t = v[s.to]; return {k, ...s, f, t, r: f ? t / f : 0, tgt: num('t_' + k) / 100}; });
+  const unit = v.value * (v.margin || 0);                  // zysk z jednej sprzedaży
+  const salesWith = (i, r) => v.leads * st.reduce((p, s, j) => p * (j === i ? Math.min(r, 1) : s.r), 1);
+  const base = salesWith(-1);                              // = sprzedaże z lejka (zgodne z wpisanymi, jeśli dane spójne)
+  const gainAt = (i, r) => { const extra = Math.max(0, salesWith(i, r) - base); return {extra, rev: extra * v.value, profit: extra * unit, cac: v.budget / (v.sales + extra)}; };
+  st.forEach((s, i) => { s.toTarget = s.r < s.tgt ? gainAt(i, s.tgt) : null; });
+  const neck = st.filter(s => s.toTarget && s.toTarget.extra > 0).sort((a, b) => b.toTarget.profit - a.toTarget.profit || b.toTarget.extra - a.toTarget.extra)[0] || null;
+  return {v, st, unit, gainAt, neck};
+}
+
+// ---- rysowanie ----
+function render(){
+  document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.period));
+  document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
+  $('dates').hidden = S.period !== 'custom';
+  document.querySelectorAll('.bk').forEach(e => e.classList.toggle('off', S.mode !== 'book'));
+  document.querySelectorAll('.ph').forEach(e => e.classList.toggle('off', S.mode !== 'phone'));
+
+  const P = period(), mf = 30.4 / P.days;                 // mnożnik do miesiąca
+  $('range').textContent = (P.days === 1 ? dShow(P.a) : `${dShow(P.a)} – ${dShow(P.b)}`) + ` · ${P.days} ${P.days === 1 ? 'dzień' : 'dni'}`;
+  const perMonth = x => P.days >= 28 && P.days <= 31 ? '' : ` · ok. ${zl(x * mf, 0)} miesięcznie`;
+
+  const {v, st, unit, gainAt, neck} = calc();
+
+  // ostrzeżenia o spójności danych
+  const order = S.mode === 'book' ? ['leads','conn','booked','visits','sales'] : ['leads','conn','sales'];
+  const bad = order.slice(1).filter((k, i) => v[k] > v[order[i]]).map(k => LABEL[k]);
+  const w = [];
+  if (bad.length) w.push(`Sprawdź liczby: ${bad.join(', ')} – więcej niż na poprzednim etapie lejka.`);
+  if (!v.leads) w.push('Wpisz liczbę leadów, żeby policzyć lejek.');
+  if (!v.margin) w.push('Bez marży kalkulator nie policzy zysku, tylko przychód.');
+  $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
+
+  // lejek
+  const steps = order.map(k => ({k, n: v[k]}));
+  $('funnel').innerHTML = steps.map((s, i) => {
+    const bar = `<div class="st"><span class="nm">${LABEL[s.k]}</span><span class="n">${n0(s.n)}</span><span class="b"><i style="width:${v.leads ? Math.min(100, s.n / v.leads * 100) : 0}%"></i></span></div>`;
+    const g = st[i];
+    if (!g) return bar;
+    const isNeck = neck && neck.k === g.k;
+    return bar + `<div class="cv${isNeck ? ' neck' : ''}"><b>${pc(g.r)}</b> ${esc(g.name.toLowerCase())} <span>cel ${pc(g.tgt)}</span>${isNeck ? '<span class="tag">wąskie gardło</span>' : ''}</div>`;
+  }).join('');
+
+  // wąskie gardło
+  if (neck) {
+    const g = neck.toTarget, d = (neck.tgt - neck.r) * 100;
+    $('neck').innerHTML = `<div class="neckbox">
+      <h2>Wąskie gardło: ${esc(neck.name.toLowerCase())}</h2>
+      <p>Teraz <b>${pc(neck.r)}</b>, cel <b>${pc(neck.tgt)}</b>. Poprawa o <b>${n1(d)} pkt %</b> (${esc(neck.who)}) przy tym samym budżecie daje w tym okresie:</p>
+      <div class="big">
+        <div><b>+${n1(g.extra)}</b><small>sprzedaży</small></div>
+        <div><b>+${zl(g.rev, 0)}</b><small>przychodu${perMonth(g.rev)}</small></div>
+        ${unit ? `<div><b>+${zl(g.profit, 0)}</b><small>zysku${perMonth(g.profit)}</small></div>` : ''}
+        ${v.sales ? `<div><b>${zl(g.cac, 0)}</b><small>CAC zamiast ${zl(v.budget / v.sales, 0)}</small></div>` : ''}
+      </div></div>`;
+  } else {
+    $('neck').innerHTML = v.leads ? '<div class="ok"><b>Wszystkie etapy są na poziomie celu albo wyżej.</b> Podnieś cele niżej na stronie albo sprawdź w tabeli efekt dalszej poprawy.</div>' : '';
+  }
+
+  // koszty
+  const k = [
+    ['CPL', 'koszt leada', v.budget / v.leads, `${n0(v.leads)} leadów`, true],
+    ['CPB', 'koszt umówienia', v.budget / v.booked, `${n0(v.booked)} umówionych`, S.mode === 'book'],
+    ['CPV', 'koszt odbytego spotkania', v.budget / v.visits, `${n0(v.visits)} odbytych`, S.mode === 'book'],
+    ['CAC', 'koszt pozyskania klienta', v.budget / v.sales, `${n0(v.sales)} sprzedaży`, true],
+    ['Przychód', 'ze sprzedaży', v.sales * v.value, `ROAS ${v.budget ? n1(v.sales * v.value / v.budget) + '×' : '–'}`, true],
+    ['Zysk', 'po marży i budżecie', v.sales * unit - v.budget, `marża ${pc(v.margin)}`, !!unit]
+  ];
+  $('kpis').innerHTML = k.filter(x => x[4]).map(([a, b, val, sub]) => `<div class="kpi"><small>${a} · ${b}</small><b>${isFinite(val) ? zl(val) : '–'}</b><span>${sub}</span></div>`).join('');
+
+  // symulacja
+  const pp = +$('pp').value; $('ppv').textContent = pp + ' pkt %';
+  $('tbl').innerHTML = `<thead><tr><th>Etap</th><th>Teraz</th><th>Po poprawie</th><th>Sprzedaży więcej</th><th>Przychód więcej</th><th>Zysk więcej</th><th>Do celu</th></tr></thead><tbody>` +
+    st.map((s, i) => {
+      const nr = Math.min(1, s.r + pp / 100), g = gainAt(i, nr), t = s.toTarget;
+      return `<tr class="${neck && neck.k === s.k ? 'neck' : ''}"><td><b>${esc(s.name)}</b><small>${esc(s.who)}</small></td>
+        <td>${pc(s.r)}</td><td>${pc(nr)}</td><td>+${n1(g.extra)}</td><td>+${zl(g.rev, 0)}</td><td>${unit ? '+' + zl(g.profit, 0) : '–'}</td>
+        <td>${t ? `+${zl(unit ? t.profit : t.rev, 0)}<small>${unit ? 'zysku' : 'przychodu'} przy ${pc(s.tgt)}</small>` : 'cel osiągnięty'}</td></tr>`;
+    }).join('') + '</tbody>';
+
+  save();
+  return {P, v, st, unit, neck, pp};
+}
+
+// ---- podsumowanie do skopiowania ----
+function summary(){
+  const {P, v, st, unit, neck} = render();
+  const L = [`Mini-audyt lejka – ${$('range').textContent}`, `Model: ${S.mode === 'book' ? 'CC umawia spotkania' : 'CC sprzedaje przez telefon'}`, '',
+    `Budżet ${zl(v.budget, 0)} · leady ${n0(v.leads)} · CPL ${zl(v.budget / v.leads)}`];
+  if (S.mode === 'book') L.push(`Umówione ${n0(v.booked)} · CPB ${zl(v.budget / v.booked)} · odbyte ${n0(v.visits)} · CPV ${zl(v.budget / v.visits)}`);
+  L.push(`Sprzedaże ${n0(v.sales)} · CAC ${zl(v.budget / v.sales)}`, '', 'Konwersje:');
+  st.forEach(s => L.push(`- ${s.name}: ${pc(s.r)} (cel ${pc(s.tgt)})`));
+  if (neck) L.push('', `Wąskie gardło: ${neck.name.toLowerCase()}. Dojście do ${pc(neck.tgt)} = +${n1(neck.toTarget.extra)} sprzedaży, +${zl(neck.toTarget.rev, 0)} przychodu` + (unit ? `, +${zl(neck.toTarget.profit, 0)} zysku` : '') + ' w tym okresie.');
+  return L.join('\n');
+}
+
+// ---- zdarzenia ----
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-p]'), m = e.target.closest('[data-m]');
+  if (p) { S.period = p.dataset.p; render(); }
+  if (m) { S.mode = m.dataset.m; render(); }
+});
+document.addEventListener('input', render);
+$('form').addEventListener('submit', e => e.preventDefault());
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(summary()); $('copied').textContent = 'Skopiowano.'; }
+  catch { $('copied').textContent = 'Przeglądarka nie pozwoliła skopiować.'; }
+});
+render();
+// aplikacja do zainstalowania: działa też bez internetu po pierwszym otwarciu
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
